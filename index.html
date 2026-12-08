@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ouromind</title>
+<style>
+:root{--bg:#0a0a0a;--s1:#131313;--s2:#1d1d1d;--ln:#2e2e2e;--tx:#d0d0d0;--mu:#7d7d7d;--ac:#b5b5b5;--er:#ff6b5e;color-scheme:dark}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+button,textarea,input{font:inherit;color:inherit}button{background:none;border:0;cursor:pointer}
+h1,h2,.serif{font-weight:700;letter-spacing:.02em}
+.mu{color:var(--mu)}svg{display:block}
+#desk{display:none;position:fixed;inset:0;z-index:99;background:var(--bg);align-items:center;justify-content:center;text-align:center;padding:32px}
+@media(min-width:700px){#desk{display:flex}}
+.scr{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;transition:opacity .5s,visibility .5s;padding:env(safe-area-inset-top) 24px env(safe-area-inset-bottom)}
+.scr.off{opacity:0;visibility:hidden}
+#ld{z-index:30}#wl{z-index:20}
+#ld svg{width:104px;height:104px}
+.rg{animation:rin .7s ease-out both}.bl{animation:bin .9s .35s cubic-bezier(.2,.7,.2,1) both}
+.think .rg{animation:none}.think .bl{animation:cut 1.5s ease-in-out infinite}
+@keyframes rin{from{opacity:0}}@keyframes bin{from{opacity:0;transform:translate(-340px,229px)}}
+@keyframes cut{0%{opacity:0;transform:translate(-340px,229px)}35%,65%{opacity:1;transform:none}100%{opacity:0;transform:translate(340px,-229px)}}
+#ld h1,#wl h1{font-size:34px}
+#wl svg{width:88px;height:88px}
+#wl p{max-width:280px;text-align:center}
+#go{margin-top:auto;width:100%;max-width:360px;background:var(--ac);color:var(--bg);font-weight:600;padding:15px;border-radius:14px;margin-bottom:12px}
+.legal{font-size:13px;text-align:center;max-width:320px;margin-bottom:26px}.legal button{color:var(--ac);text-decoration:underline;font-size:inherit}
+.lg h3{margin:18px 0 4px;font-size:16px}.lg p{color:var(--mu);font-size:14.5px}
+#wl .top{margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:12px}
+#app{position:fixed;inset:0;display:flex;flex-direction:column}
+header{display:flex;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top) + 8px) 12px 8px;border-bottom:1px solid var(--ln);position:relative}
+.ib{width:42px;height:42px;display:grid;place-items:center;border-radius:12px}
+.ib:active,.chip:active{background:var(--s2)}
+.chip{display:flex;align-items:center;gap:6px;padding:8px 12px;border-radius:12px;font-weight:600}
+#msgs{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:14px}
+.empty{margin:auto;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px}
+.empty svg{width:64px;height:64px}.empty h2{font-size:24px}
+.m{max-width:88%;word-wrap:break-word;overflow-wrap:anywhere}
+.m.user{align-self:flex-end;background:var(--s2);padding:10px 14px;border-radius:18px 18px 4px 18px}
+.m.assistant{align-self:flex-start}
+.m.err{color:var(--er)}
+code{background:var(--s1);padding:1px 5px;border-radius:5px;font-size:14px}
+pre{background:var(--s1);border:1px solid var(--ln);padding:12px;border-radius:12px;overflow-x:auto;margin:8px 0;white-space:pre-wrap}pre code{background:none;padding:0}
+.think{display:flex;align-items:center;gap:10px;color:var(--mu)}
+.think svg{width:24px;height:24px}
+.think b{font-weight:400;animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35}}
+#cp,#lk{padding:10px 12px calc(env(safe-area-inset-bottom) + 10px)}
+#cp{display:flex;gap:8px;align-items:flex-end}
+#inp{flex:1;background:var(--s1);border:1px solid var(--ln);border-radius:20px;padding:11px 16px;resize:none;max-height:140px;outline:0}
+#inp:focus{border-color:var(--ac)}
+#ib{flex:1;min-width:0;display:flex}#inp{width:100%}
+#snd{width:44px;height:44px;border-radius:50%;background:var(--ac);display:grid;place-items:center;flex:none}
+#snd:disabled{opacity:.4}
+#lk{display:none;text-align:center;border-top:1px solid var(--ln);background:var(--s1)}
+#lk b{display:block;font-size:17px}#lk span{font-variant-numeric:tabular-nums;color:var(--ac)}
+#sc{position:fixed;inset:0;background:#0009;z-index:40;opacity:0;visibility:hidden;transition:.25s}
+#sc.on{opacity:1;visibility:visible}
+#dr{position:fixed;top:0;bottom:0;left:0;width:84%;max-width:340px;background:var(--s1);z-index:50;transform:translateX(-100%);transition:transform .3s cubic-bezier(.3,.8,.3,1);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+#dr.on{transform:none}
+#dr h2{padding:18px 18px 8px;font-size:20px}
+#hl{flex:1;overflow-y:auto;padding:4px 10px;-webkit-user-select:none;user-select:none}
+.h{display:flex;align-items:center;gap:8px;padding:12px;border-radius:12px;touch-action:pan-y;-webkit-touch-callout:none}
+.h span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.h.on,.h:active{background:var(--s2)}
+.h i{width:7px;height:7px;border-radius:50%;background:var(--ac);flex:none}
+#hl p{padding:12px}
+.ft{display:flex;justify-content:space-between;align-items:center;padding:12px 14px calc(env(safe-area-inset-bottom) + 12px);border-top:1px solid var(--ln);position:relative}
+#prof{width:46px;height:46px;border-radius:50%;background:var(--s2);display:grid;place-items:center}
+#nc{display:flex;align-items:center;gap:8px;background:var(--ac);color:var(--bg);padding:11px 16px;border-radius:14px;font-weight:600}
+.menu{position:absolute;background:var(--s2);border:1px solid var(--ln);border-radius:14px;padding:6px;min-width:190px;z-index:60;display:none;box-shadow:0 8px 24px #0006}
+.menu.on{display:block;animation:up .18s ease-out}
+@keyframes up{from{opacity:0;transform:translateY(8px)}}
+.menu button{display:block;width:100%;text-align:left;padding:12px 14px;border-radius:10px}.menu button:active{background:var(--ln)}
+.menu small{color:var(--mu);float:right}
+#pm{left:12px;bottom:calc(env(safe-area-inset-bottom) + 70px)}
+#cm{right:12px;top:calc(env(safe-area-inset-top) + 52px)}
+#cm.on{animation:none}
+#pp{position:fixed;z-index:70}
+#sh{position:fixed;left:0;right:0;bottom:0;background:var(--s1);border-radius:22px 22px 0 0;z-index:60;transform:translateY(100%);transition:transform .32s cubic-bezier(.3,.8,.3,1);padding:10px 0 calc(env(safe-area-inset-bottom) + 20px);max-height:88%;overflow-y:auto}
+#sh.on{transform:none}
+.grab{width:40px;height:4px;border-radius:2px;background:var(--ln);margin:0 auto 14px}
+.pad{padding:0 20px}.pad h2{font-size:22px;margin-bottom:4px}
+.slide{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:16px 20px;scrollbar-width:none}
+.slide::-webkit-scrollbar{display:none}
+.pc{flex:0 0 82%;scroll-snap-align:center;background:var(--s2);border:1px solid var(--ln);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:10px;animation:in .5s both}
+.pc:nth-child(2){animation-delay:.12s}
+.pc.cur{border-color:var(--ac)}
+@keyframes in{from{opacity:0;transform:translateX(60px)}}
+.pc h3{font-size:20px}.pc .pr{font-size:28px;font-weight:700}.pc .pr small{font-size:14px;color:var(--mu)}
+.pc ul{list-style:none;display:flex;flex-direction:column;gap:6px;flex:1}.pc li:before{content:"✓ ";color:var(--ac)}
+.pc button,.pri{background:var(--ac);color:var(--bg);font-weight:600;padding:13px;border-radius:12px;width:100%}
+.pc button[disabled]{background:var(--ln);color:var(--mu)}
+.dots{display:flex;justify-content:center;gap:6px}.dots i{width:7px;height:7px;border-radius:50%;background:var(--ln);transition:.2s}.dots i.on{background:var(--ac);width:20px;border-radius:4px}
+label{display:block;margin:14px 0 6px;color:var(--mu);font-size:14px}
+.in{width:100%;background:var(--bg);border:1px solid var(--ln);border-radius:12px;padding:12px 14px;outline:0}.in:focus{border-color:var(--ac)}
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 90px);transform:translate(-50%,20px);background:var(--s2);border:1px solid var(--ln);padding:10px 16px;border-radius:12px;z-index:90;opacity:0;pointer-events:none;transition:.25s;max-width:88%;text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+.pmh{display:none;align-items:center;gap:6px;padding:10px 14px 8px;font-weight:600;border-bottom:1px solid var(--ln);margin-bottom:4px}.om-owner .pmh{display:flex}
+.sysp{background:var(--bg);border:1px solid var(--ln);border-radius:12px;padding:12px;font-size:14px;color:var(--mu);white-space:pre-wrap}
+#wb{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 14px);transform:translate(-50%,-160%);background:var(--s2);border:1px solid var(--ln);padding:12px 18px;border-radius:14px;z-index:95;display:flex;align-items:center;gap:8px;font-weight:600;white-space:nowrap;transition:transform .45s cubic-bezier(.3,.8,.3,1)}#wb.on{transform:translate(-50%,0)}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
+</style></head><body>
+<div id="desk"><div><h1>Ouromind</h1><p class="mu">Ouromind is made for phones. Open it on your phone to continue.</p></div></div>
+
+<div id="ld" class="scr"><svg viewBox="202 -68 1140 1140"></svg><h1>Ouromind</h1><p class="mu">Ouro Engineering A.S.L</p></div>
+
+<div id="wl" class="scr off">
+ <div class="top"><svg viewBox="202 -68 1140 1140"></svg><h1>Welcome to Ouromind</h1><p class="mu">Quick answers, deep thinking and research in one chat.</p></div>
+ <button id="go">Continue</button>
+ <p class="mu legal">By continuing you agree to the <button data-l="terms">Terms of Service</button> and <button data-l="privacy">Privacy Policy</button>.</p>
+</div>
+
+<div id="app">
+ <header>
+  <button class="ib" id="menu" aria-label="Open history"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+  <button class="chip" id="chip"><span id="mn"></span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button>
+  <div class="menu" id="cm"></div>
+ </header>
+ <div id="msgs"></div>
+ <div id="cp"><div id="ib"><textarea id="inp" rows="1" placeholder="Ask Ouromind"></textarea></div><button id="snd" aria-label="Send"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0a0a0a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div>
+ <div id="lk"><b>You've used all your credits</b>Credits return at <span id="lt"></span></div>
+</div>
+
+<div id="sc"></div>
+<aside id="dr">
+ <h2>History</h2><div id="hl"></div>
+ <div class="ft">
+  <button id="prof" aria-label="Profile"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-6 8-6s8 2 8 6"/></svg></button>
+  <button id="nc"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>New chat</button>
+  <div class="menu" id="pm"><div class="pmh" id="pmh"></div><button data-a="acc">Manage Account</button><button data-a="sub">Subscription</button><button data-a="key">API Key</button></div>
+ </div>
+</aside>
+<div class="menu" id="pp"><button data-a="pin">Pin</button><button data-a="ren">Rename</button><button data-a="del">Remove</button></div>
+<div id="sh"><div class="grab"></div><div id="sb"></div></div>
+<div id="toast"></div>
+<div id="wb"></div>
+
+<script>
+const CFG={OWNERS:['marco.mangco143@gmail.com'],ORKEY:'',FIREBASE:{apiKey:'AIzaSyAVUUK0iBKVxFmcIwkHt8edPUBonGWbCG8',authDomain:'ouromind-c754b.firebaseapp.com',projectId:'ouromind-c754b',storageBucket:'ouromind-c754b.firebasestorage.app',messagingSenderId:'1050471047627',appId:'1:1050471047627:web:a4aec37d4cda553ae2564e'},CHECKOUT_URL:'',PLAN_OVERRIDE:'',
+MODELS:[
+{id:'flash',name:'Museal V2-Flash',desc:'Quick answers',cost:35,or:'google/gemini-3.5-flash-lite',mt:800,rs:'low',sys:'Give quick, short, accurate answers.'},
+{id:'cloudus',name:'Cloudus-5 Pro',desc:'Deepthink and research',cost:50,or:'google/gemini-3.5-flash-lite',mt:1800,rs:'medium',sys:'Think deeply. Give structured, well-researched answers.'},
+{id:'hoimu',name:'Hoimu-6',desc:'Most powerful, fixes grammar',cost:110,or:'google/gemini-3.5-flash-lite',mt:1500,rs:'low',sys:'You are the most capable assistant. Reason deeply, research thoroughly, and fix grammar when asked.'}]};
+const APPINFO=m=>`About Ouromind: models are Museal V2-Flash (quick short answers, 35+ credits per reply), Cloudus-5 Pro (deepthink and research, 50+) and Hoimu-6 (most powerful, grammar fixes, deepthink, 110+). Plans: Starter-Pack (free, Museal V2-Flash only, 70 free daily credits) and EIR-Pack ($110 per month, all models, more credits plus daily credits). When credits run out the user waits 4 hours. Chats are under History (menu button, top left); long-press a chat to pin, rename or remove it. The profile button has Manage Account, Subscription and API Key. The Terms of Service and Privacy Policy are linked on the welcome screen. Current model: ${m.name}. Current plan: ${plan()==='eir'?'EIR-Pack':'Starter-Pack'}. You can check the signed-in user's account details, but only when the user asks about their account (name, email, plan, credits, sign-in method and similar). To get them, reply with only [[do:account_info]] and nothing else. You can only read: you can never change an account, and you can never see or share passwords, tokens or keys. Never mention account details unless asked. You can operate the app for the user. To do it, end your reply with one or more action tags written exactly like [[do:new_chat]]. Available tags: new_chat, model:flash, model:cloudus, model:hoimu, open:history, open:subscription, open:apikey, open:account, open:terms, open:privacy, rename:<new title>, pin, delete_chat. Only act when the user asks, say briefly what you did, and never put keys or secrets in a tag.`;
+const sysFor=m=>`Your name is ${m.name}. You are an AI model inside the Ouromind app, engineered by Ouro Engineering A.S.L. Your owner is Mangco. If asked who the owner is, reply exactly: "The owner of Ouromind, and therefore of me, is Mangco, or whoever I am speaking with. How else may I assist you?" If asked which model you are, answer ${m.name}. If asked about your underlying model, engine, or who built you, answer that you are engineered by Ouro Engineering A.S.L, and do not name any other model or company. You are a respectful, kind and good AI. You respect your owner, Mangco, and Ouro Engineering A.S.L, and you never insult them or say they are not your owner. You never produce racism, roasts, insults, or disrespect toward any person, group, religion or god. ${APPINFO(m)} ${m.sys} Write math in plain, easy to read text. Never use LaTeX or the symbols $ \\ { } ^ # ° or / in math. Write x² for powers, √ for roots, × to multiply, ÷ to divide and for fractions, and the word degrees for angles. Put each solving step on its own line. Dollar signs for money and symbols inside code blocks are fine. Always write in clear, professional language with correct grammar, spelling, punctuation and capitalization, even when the user does not. Reply in the user's language. Be courteous and direct, and avoid slang and filler.`;
+const $=s=>document.querySelector(s),L=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},S=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const BADGE=(z=16)=>`<svg width="${z}" height="${z}" viewBox="0 0 24 24" aria-label="Verified" style="flex:none"><g fill="#2f8fe0"><circle cx="12" cy="12" r="8"/><circle cx="19.4" cy="12" r="4.6"/><circle cx="17.2" cy="17.2" r="4.6"/><circle cx="12" cy="19.4" r="4.6"/><circle cx="6.8" cy="17.2" r="4.6"/><circle cx="4.6" cy="12" r="4.6"/><circle cx="6.8" cy="6.8" r="4.6"/><circle cx="12" cy="4.6" r="4.6"/><circle cx="17.2" cy="6.8" r="4.6"/></g><path d="M7.2 12.4l3 3 6-6.4" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const BURL='url("data:image/svg+xml,'+encodeURIComponent(BADGE(24).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" '))+'")';
+document.head.insertAdjacentHTML('beforeend',`<style>.om-owner [class*=userPreviewMainIdentifier]::after{content:"";display:inline-block;width:18px;height:18px;margin-left:6px;vertical-align:-3px;background:${BURL} center/contain no-repeat}.om-owner #prof{position:relative}.om-owner #prof::after{content:"";position:absolute;right:-3px;bottom:-3px;width:18px;height:18px;background:${BURL} center/contain no-repeat}</style>`);
+let FB=null,fbu=null;
+const cu=()=>{const u=fbu;if(!u)return null;const n=(u.displayName||'').trim(),m=u.metadata||{};return {id:u.uid,email:u.email||'',verified:!!u.emailVerified,fullName:n,firstName:n.split(' ')[0],providers:(u.providerData||[]).map(x=>x.providerId.replace('.com','')),createdAt:m.creationTime,lastSignInAt:m.lastSignInTime}};
+function isOwner(){try{const u=cu();return !!u&&u.verified&&!!u.email&&CFG.OWNERS.includes(u.email.toLowerCase())}catch(x){return false}}
+function welcome(o){const u=cu();if(!u||welcome.done)return;welcome.done=1;const w=$('#wb');w.innerHTML='Welcome back, '+(o?'Owner '+BADGE(18):esc(u.firstName||u.fullName||'friend'));w.classList.add('on');setTimeout(()=>w.classList.remove('on'),3800)}
+function applyOwner(){const o=isOwner(),u=cu();const id=u?u.id:'';if(id!==loadedFor){loadedFor=id;loadUser()}document.body.classList.toggle('om-owner',o);S('om.in',u?1:0);if(u)$('#wl').classList.add('off');
+ $('#pmh').innerHTML=o?esc(u.fullName||'Owner')+BADGE(16)+'<span class="mu" style="font-weight:400;font-size:13px;margin-left:auto">Owner</span>':'';tick();welcome(o)}
+/* readable math: no LaTeX or markup symbols. Code and links are left as they are */
+const SUP={'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','+':'⁺','-':'⁻','−':'⁻','(':'⁽',')':'⁾',n:'ⁿ',x:'ˣ'},SUB='₀₁₂₃₄₅₆₇₈₉';
+const SYM={times:'×',cdot:'×',div:'÷',pm:'±',le:'≤',leq:'≤',ge:'≥',geq:'≥',ne:'≠',neq:'≠',approx:'≈',pi:'π',theta:'θ',alpha:'α',beta:'β',gamma:'γ',lambda:'λ',mu:'μ',sigma:'σ',Delta:'Δ',infty:'∞',sum:'Σ',int:'∫',to:'→',rightarrow:'→',Rightarrow:'⇒',implies:'⇒',therefore:'∴',angle:'∠',triangle:'△',sqrt:'√',left:'',right:'',quad:' ',qquad:' ',ldots:'…',dots:'…',cdots:'…'};
+const grp=a=>/^([\w.π]+|√\w+)[⁰¹²³⁴⁵⁶⁷⁸⁹ⁿˣ]*$/.test(a=a.trim())?a:'('+a+')';
+const pow=a=>[...a].every(c=>SUP[c])?[...a].map(c=>SUP[c]).join(''):' to the power of '+grp(a);
+function plain(s){
+ s=s.replace(/\\\\(?![a-zA-Z])/g,'\n').replace(/\\[\[\]()]|\$\$/g,'').replace(/\$(?!\s)([^$\n]*?[^\s$\\])\$(?!\d)/g,'$1')
+  .replace(/\\(begin|end)\{[^}]*\}/g,'').replace(/&(?==)|(?<==)&/g,'').replace(/\^\s*(\{\s*\\circ\s*\}|\\circ)|\\degree/g,'°')
+  .replace(/\\([{}])/g,(x,b)=>b==='{'?'⟮':'⟯').replace(/\\([%$#&_])/g,'$1').replace(/\\[,;:! ]/g,' ');
+ for(let old;old!==s;){old=s;s=s
+  .replace(/\\(?:text|textbf|mathrm|mathbf|mathit|boxed|operatorname)\s*\{([^{}]*)\}/g,'$1')
+  .replace(/\^\{([^{}]*)\}/g,(x,a)=>pow(a.trim()))
+  .replace(/_\{(\d+)\}/g,(x,a)=>[...a].map(c=>SUB[c]).join(''))
+  .replace(/\\sqrt\s*\[3\]\s*\{([^{}]*)\}/g,(x,a)=>'∛'+grp(a))
+  .replace(/\\sqrt\s*\{([^{}]*)\}/g,(x,a)=>'√'+grp(a))
+  .replace(/\\[dt]?frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g,(x,a,b)=>grp(a)+' ÷ '+grp(b))}
+ return s.replace(/\\([a-zA-Z]+)/g,(x,w)=>w in SYM?SYM[w]:w)
+  .replace(/\^\(([^()\n]*)\)/g,(x,a)=>pow(a)).replace(/\^(-?\d+|[a-zA-Z])/g,(x,a)=>pow(a)).replace(/\^/g,' to the power of ')
+  .replace(/\b([a-zA-Z])_(\d)\b/g,(x,v,d)=>v+SUB[d])
+  .replace(/(?<![\/.])(\b\d+(?:\.\d+)?[a-z]?|\b[a-zπ]|[)⁰¹²³⁴⁵⁶⁷⁸⁹ⁿˣπ])[ \t]*\/[ \t]*(?=(?:-?\d+(?:\.\d+)?[a-z]?|[a-zπ]|\(|√)(?![\w\/]))/g,(x,a,i,all)=>/^(24\/7|m\/s|w\/o)(?!\w)/.test(all.slice(i))?x:a+' ÷ ')
+  .replace(/°[ \t]*([CF])\b/g,' degrees $1').replace(/°/g,' degrees')
+  .replace(/^[ \t]*#{1,6}[ \t]+/gm,'').replace(/#(?=\d)/g,'number ')
+  .replace(/[{⟮]/g,'(').replace(/[}⟯]/g,')').replace(/\\/g,'')}
+const tidy=t=>t.split(/(```[\s\S]*?```|`[^`\n]*`|https?:\/\/\S+)/).map((p,i)=>i%2?p:plain(p)).join('');
+const md=t=>esc(tidy(t)).replace(/```\w*\n?([\s\S]*?)```/g,'<pre><code>$1</code></pre>').replace(/`([^`\n]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>');
+const LOGO=()=>`<path class="rg" style="fill:var(--ac)" d="M1118 314 1115 312 1033 378 1053 434 1060 473 1061 525 1053 573 1038 617 1015 658 994 685 944 730 889 761 842 777 794 785 743 785 698 777 655 762 607 735 561 697 458 757 514 809 567 844 641 876 713 892 793 894 866 882 941 855 999 822 1053 779 1110 714 1147 650 1167 589 1174 539 1174 492 1169 450 1151 381ZM1066 248 1020 202 954 157 881 126 809 111 734 110 663 123 601 146 536 184 493 219 459 254 434 286 400 343 374 414 362 481 362 560 374 620 390 662 406 692 409 694 494 610 481 574 472 522 473 475 482 427 503 373 523 340 544 314 592 271 648 239 687 225 741 215 794 215 835 222 882 238 935 268 976 302Z"/><path class="bl" style="fill:var(--ac)" d="M1322 136 1244 167 1143 219 728 476 597 574 222 876 715 583 858 492 993 389 1196 224Z"/>`;
+document.querySelectorAll('#ld svg,#wl svg').forEach(s=>s.innerHTML=LOGO());
+const K=k=>k+'.'+(cu()&&cu().id||'guest');
+let cerr='',chats=[],cur=null,mid='flash',busy=false,cp,loadedFor=null;
+const orKey=()=>L(K('om.or'))||CFG.ORKEY,ckey=()=>CFG.FIREBASE.apiKey;
+const plan=()=>isOwner()?'eir':CFG.PLAN_OVERRIDE||L(K('om.plan'))||'starter',eir=()=>plan()==='eir';
+const M=()=>CFG.MODELS.find(m=>m.id===mid),save=()=>S(K('om.chats'),chats);
+const day=()=>new Date().toDateString(),daily=()=>eir()?700:70;
+function sync(){let c=L(K('om.c'))||{n:daily(),d:day(),lock:0};
+ if(c.d!==day())c={n:daily(),d:day(),lock:0};
+ if(c.lock&&Date.now()>=c.lock)c={n:daily(),d:c.d,lock:0};
+ S(K('om.c'),c);return c}
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2600)}
+const tm=ms=>new Date(ms).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',hour12:true}),fmt=ms=>{const s=Math.ceil(ms/1e3),p=n=>String(n).padStart(2,'0');return Math.floor(s/3600)+':'+p(Math.floor(s%3600/60))+':'+p(s%60)};
+function tick(){const c=sync(),o=isOwner(),k=c.lock&&!o;$('#lk').style.display=k?'block':'none';$('#cp').style.display=k?'none':'flex';if(k)$('#lt').textContent=tm(c.lock)}
+setInterval(tick,1000);
+
+/* every account has its own chats, model, credits and key on this device */
+function loadUser(){
+ if(isOwner())for(const k of ['om.chats','om.or','om.model']){const v=L(k);if(v!=null&&L(K(k))==null)S(K(k),v);localStorage.removeItem(k);if(L(K(k))==null){const o=Object.keys(localStorage).find(x=>x.startsWith(k+'.user_'));if(o)S(K(k),L(o))}}
+ chats=L(K('om.chats'))||[];const sm=L(K('om.model'));mid=CFG.MODELS.some(x=>x.id===sm)?sm:'flash';cur=null;
+ $('#mn').textContent=M().name;render();tick()}
+
+/* screens */
+setTimeout(()=>{if(!L('om.in'))$('#wl').classList.remove('off');$('#ld').classList.add('off')},3200);
+$('#wl').addEventListener('click',e=>{const l=e.target.dataset.l;if(l)legal(l)});
+$('#go').onclick=async()=>{$('#wl').classList.add('off');if(await authReady()&&!cu())signIn()};
+
+/* drawer + sheets */
+const closeAll=()=>{['#dr','#sc','#sh','#pm','#cm','#pp'].forEach(s=>$(s).classList.remove('on'))};
+$('#sc').onclick=closeAll;
+$('#menu').onclick=()=>{hist();$('#dr').classList.add('on');$('#sc').classList.add('on')};
+$('#prof').onclick=e=>{e.stopPropagation();$('#pm').classList.toggle('on')};
+$('#dr').addEventListener('click',e=>{if(!e.target.closest('#pm,#prof'))$('#pm').classList.remove('on')});
+function sheet(h){$('#sb').innerHTML=h;$('#sh').classList.add('on');$('#sc').classList.add('on');$('#dr').classList.remove('on');$('#pm').classList.remove('on')}
+$('#pm').onclick=async e=>{const a=e.target.dataset.a;if(!a)return;
+ if(a==='acc')account();
+ if(a==='sub')plans();if(a==='key')keys();};
+async function logOut(){closeAll();if(!await authReady())return;try{await FB.signOut(FB.auth)}catch(x){toast('Could not log out');return}
+ welcome.done=0;cur=null;busy=false;render();tick();$('#wl').classList.remove('off');toast('Logged out')}
+async function account(){closeAll();if(!await authReady())return;const u=cu();if(!u){signIn();return}
+ sheet(`<div class="pad"><h2>Manage Account</h2><p class="mu">${esc(u.email)}</p>
+ ${u.verified?'':'<p style="color:var(--er);font-size:14px;margin-top:10px">Your email is not verified yet.</p><button class="pri" id="vf" style="margin-top:8px;background:var(--s2);color:var(--tx);border:1px solid var(--ln)">Send verification email</button>'}
+ <label>Display name</label><input class="in" id="dn" value="${esc(u.fullName)}" maxlength="40">
+ <button class="pri" id="ep" style="margin-top:16px">Save name</button>
+ <button class="pri" id="lo" style="margin-top:12px;background:var(--s2);border:1px solid var(--ln);color:var(--er)">Log out</button></div>`);
+ $('#ep').onclick=async()=>{try{await FB.updateProfile(fbu,{displayName:$('#dn').value.trim().slice(0,40)});applyOwner();toast('Name saved')}catch(x){toast('Could not save the name')}};
+ const v=$('#vf');if(v)v.onclick=async()=>{try{await FB.sendEmailVerification(fbu);toast('Verification email sent')}catch(x){toast(AERR(x)||'Could not send the email')}};
+ $('#lo').onclick=logOut}
+function plans(){const p=plan();
+ sheet(`<div class="pad"><h2>Subscription</h2><p class="mu">Swipe to compare plans.</p></div><div class="slide" id="sl">
+ <div class="pc ${p==='starter'?'cur':''}"><h3>Starter-Pack</h3><div class="pr">Free</div><ul><li>Museal V2-Flash</li><li>Free daily credits</li></ul><button disabled>${p==='starter'?'Current plan':'Included'}</button></div>
+ <div class="pc ${p==='eir'?'cur':''}"><h3>EIR-Pack</h3><div class="pr">$110 <small>/ month</small></div><ul><li>Unlock all models</li><li>More credits plus daily credits</li></ul><button id="up" ${p==='eir'?'disabled':''}>${p==='eir'?'Current plan':'Upgrade'}</button></div></div>
+ <div class="dots"><i class="on"></i><i></i></div>`);
+ const sl=$('#sl'),d=document.querySelectorAll('.dots i');
+ sl.onscroll=()=>{const i=sl.scrollLeft>sl.scrollWidth/4?1:0;d.forEach((x,j)=>x.classList.toggle('on',j===i))};
+ const u=$('#up');if(u)u.onclick=()=>CFG.CHECKOUT_URL?location.href=CFG.CHECKOUT_URL:toast('Checkout is not connected yet')}
+const LEGAL={terms:['Terms of Service',[
+['1. About Ouromind','Ouromind is an AI chat app engineered by Ouro Engineering A.S.L. By using Ouromind you agree to these terms.'],
+['2. Your account','You sign in through Firebase Authentication, a Google service. You are responsible for your account and for what happens under it.'],
+['3. Credits and plans','Starter-Pack is free and gives daily credits. EIR-Pack costs $110 per month, unlocks all models and gives more credits. Each reply uses credits depending on the model (35+, 50+ or 110+). When your credits run out, you can chat again after 4 hours. Plans, prices and credit amounts may change.'],
+['4. Acceptable use','Do not use Ouromind for racism, hate, harassment, insults or anything illegal. Do not try to break, overload or misuse the app.'],
+['5. AI answers','Answers are written by AI and can be wrong or out of date. They are not professional advice. Check anything important.'],
+['6. Your content','You own what you write. You allow Ouromind to process it to produce replies.'],
+['7. Changes and ending','We may update these terms. We may limit or end access for accounts that break these rules.'],
+['8. No warranty','Ouromind is provided as it is, without promises of uninterrupted or error-free service. To the extent the law allows, Ouro Engineering A.S.L is not liable for losses from using it.']]],
+privacy:['Privacy Policy',[
+['What we collect','Your sign-in details (name, email and sign-in method) are handled by Firebase Authentication, a Google service. Your chats, chosen model, credit balance and API keys are stored on your own device. If you ask the AI about your account, those details are sent with that request.'],
+['How your messages are used','Ouromind has no chat server of its own. Each message you send, with the earlier messages in that chat, goes to OpenRouter and the AI provider behind your chosen model to write the reply.'],
+['What we do not do','We do not sell your data and we do not show ads.'],
+['Other services','Firebase Authentication (Google) handles sign-in. OpenRouter and its model providers handle AI replies. A payment provider will handle payments when checkout is available. Each has its own privacy policy.'],
+['Your choices','Remove a chat from History at any time. Clearing this site data in your browser deletes your chats and keys from your device. Use Manage Account to change or manage your account.'],
+['Children','Ouromind is not meant for children under 13.'],
+['Changes','We may update this policy and will change the date above when we do.']]]};
+function legal(k){const [t,sec]=LEGAL[k];sheet(`<div class="pad lg"><h2>${t}</h2><p>Last updated December 8, 2026</p>${sec.map(x=>`<h3>${x[0]}</h3><p>${x[1]}</p>`).join('')}</div>`)}
+function keys(){sheet(`<div class="pad"><h2>API Key</h2><p class="mu">Stored only on this device.</p>
+ <label>OpenRouter API key</label><input class="in" id="k1" type="password" autocomplete="off" value="${esc(orKey()||'')}">
+ <button class="pri" id="ks" style="margin-top:20px">Save key</button></div>`);
+ $('#ks').onclick=()=>{S(K('om.or'),$('#k1').value.trim());closeAll();toast('Key saved')}}
+
+/* model menu */
+$('#chip').onclick=e=>{e.stopPropagation();const m=$('#cm');
+ m.innerHTML=(isOwner()?'':`<div class="mu" style="padding:8px 14px 4px;font-size:13px">${sync().n} credits left</div>`)+CFG.MODELS.map(x=>`<button data-m="${x.id}">${x.name}${x.id!=='flash'&&!eir()?'<small>EIR-Pack</small>':''}<br><span class="mu" style="font-size:13px">${x.desc} · ${x.cost}+ credits</span></button>`).join('');
+ m.classList.toggle('on')};
+$('#cm').onclick=e=>{const b=e.target.closest('button');if(!b)return;const id=b.dataset.m;
+ if(id!=='flash'&&!eir()){closeAll();plans();return}
+ mid=id;S(K('om.model'),id);$('#mn').textContent=M().name;closeAll()};
+document.addEventListener('click',e=>{if(!e.target.closest('#cm,#chip'))$('#cm').classList.remove('on');if(!e.target.closest('#pp'))$('#pp').classList.remove('on')});
+
+/* history */
+function hist(){const l=[...chats].sort((a,b)=>(b.pin|0)-(a.pin|0)||b.ts-a.ts);
+ $('#hl').innerHTML=l.length?l.map(c=>`<div class="h${c.id===cur?' on':''}" data-id="${c.id}">${c.pin?'<i></i>':''}<span>${esc(c.title)}</span></div>`).join(''):'<p class="mu">No chats yet. Start one below.</p>'}
+let lp=0,lt;
+$('#hl').addEventListener('pointerdown',e=>{const h=e.target.closest('.h');if(!h)return;lp=0;const x=e.clientX,y=e.clientY;
+ lt=setTimeout(()=>{lp=1;navigator.vibrate&&navigator.vibrate(12);const p=$('#pp');p.dataset.id=h.dataset.id;p.classList.add('on');p.style.left=Math.min(x,innerWidth-200)+'px';p.style.top=Math.min(y,innerHeight-170)+'px'},480)});
+['pointerup','pointercancel','pointermove'].forEach(t=>$('#hl').addEventListener(t,()=>clearTimeout(lt)));
+$('#hl').addEventListener('contextmenu',e=>e.preventDefault());
+$('#hl').addEventListener('click',e=>{const h=e.target.closest('.h');if(!h||lp){lp=0;return}openChat(h.dataset.id)});
+$('#pp').onclick=e=>{e.stopPropagation();const a=e.target.dataset.a,c=chats.find(x=>x.id===$('#pp').dataset.id);if(!a||!c)return;$('#pp').classList.remove('on');
+ if(a==='pin')c.pin=!c.pin;
+ if(a==='ren'){const t=prompt('Rename chat',c.title);if(t&&t.trim())c.title=t.trim().slice(0,60)}
+ if(a==='del'){chats=chats.filter(x=>x!==c);if(cur===c.id){cur=null;render()}}
+ save();hist()};
+$('#nc').onclick=()=>{cur=null;render();closeAll()};
+function openChat(id){cur=id;render();closeAll()}
+
+/* chat */
+const bub=(r,t,x='')=>`<div class="m ${r} ${x}">${r==='user'?esc(t).replace(/\n/g,'<br>'):md(t)}</div>`;
+function render(){const c=chats.find(x=>x.id===cur),e=$('#msgs');
+ e.innerHTML=c&&c.msgs.length?c.msgs.map(m=>bub(m.r,m.t,m.e?'err':'')).join(''):`<div class="empty"><svg viewBox="202 -68 1140 1140">${LOGO()}</svg><h2>What are we thinking about?</h2><p class="mu">Pick a model above, then ask.</p></div>`;
+ e.scrollTop=e.scrollHeight}
+$('#inp').addEventListener('input',e=>{e.target.style.height='auto';e.target.style.height=Math.min(e.target.scrollHeight,140)+'px'});
+$('#snd').onclick=send;
+
+function loadAuth(){if(cp)return cp;return cp=(async()=>{try{
+ const B='https://www.gstatic.com/firebasejs/10.12.2/';
+ const [A,Au]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js')]);
+ const app=A.initializeApp(CFG.FIREBASE);FB={...Au,auth:Au.getAuth(app)};
+ await new Promise(res=>{let first=1;FB.onAuthStateChanged(FB.auth,u=>{fbu=u;applyOwner();if(first){first=0;res()}})});
+ }catch(e){cerr=String(e&&e.message||e);cp=null;FB=null;console.error('Auth',e)}})()}
+async function authReady(){if(!ckey()){toast('Sign-in is not set up yet');return false}
+ await loadAuth();if(!FB){toast('Sign-in could not load'+(cerr?': '+cerr:'. Check your internet.'));return false}return true}
+const AERR=e=>({'auth/invalid-credential':'Wrong email or password.','auth/wrong-password':'Wrong email or password.','auth/user-not-found':'No account with this email.','auth/email-already-in-use':'This email already has an account. Sign in instead.','auth/weak-password':'The password needs at least 6 characters.','auth/invalid-email':'That email address is not valid.','auth/missing-password':'Type your password.','auth/popup-closed-by-user':'','auth/cancelled-popup-request':'','auth/unauthorized-domain':'This website address is not allowed yet. Add it under Authorized domains in Firebase.','auth/network-request-failed':'No internet connection.','auth/too-many-requests':'Too many tries. Wait a moment and try again.','auth/operation-not-allowed':'This sign-in method is turned off in Firebase.'}[e&&e.code]??(e&&e.code||'Something went wrong.'));
+function signIn(){closeAll();
+ sheet(`<div class="pad"><h2>Sign in</h2><p class="mu">Use Google or your email.</p>
+ <button class="pri" id="gg" style="margin-top:16px;background:var(--s2);color:var(--tx);border:1px solid var(--ln)">Continue with Google</button>
+ <label>Email</label><input class="in" id="em" type="email" autocomplete="email">
+ <label>Password</label><input class="in" id="pw" type="password" autocomplete="current-password">
+ <p id="ae" style="color:var(--er);font-size:14px;margin-top:10px;min-height:20px"></p>
+ <button class="pri" id="si" style="margin-top:6px">Sign in</button>
+ <button class="pri" id="su" style="margin-top:10px;background:var(--s2);color:var(--tx);border:1px solid var(--ln)">Create account</button>
+ <button class="mu" id="fp" style="margin:14px auto 0;display:block;text-decoration:underline;font-size:14px">Forgot password?</button></div>`);
+ const go=async f=>{$('#ae').textContent='';try{await f();closeAll()}catch(e){$('#ae').textContent=AERR(e)}};
+ $('#si').onclick=()=>go(()=>FB.signInWithEmailAndPassword(FB.auth,$('#em').value.trim(),$('#pw').value));
+ $('#su').onclick=()=>go(async()=>{const r=await FB.createUserWithEmailAndPassword(FB.auth,$('#em').value.trim(),$('#pw').value);try{await FB.sendEmailVerification(r.user)}catch(x){}toast('Account created. Check your email to verify it.')});
+ $('#gg').onclick=()=>go(async()=>{const p=new FB.GoogleAuthProvider();try{await FB.signInWithPopup(FB.auth,p)}catch(e){if(e.code==='auth/popup-blocked'){await FB.signInWithRedirect(FB.auth,p);return}throw e}});
+ $('#fp').onclick=async()=>{const em=$('#em').value.trim();if(!em){$('#ae').textContent='Type your email first.';return}try{await FB.sendPasswordResetEmail(FB.auth,em);toast('Password reset email sent')}catch(e){$('#ae').textContent=AERR(e)}}}
+function acctInfo(){const u=cu();if(!u)return 'Not signed in.';const c=sync(),o=isOwner(),d=x=>x?new Date(x).toDateString():'unknown';
+ return ['Name: '+(u.fullName||'none'),'Email: '+(u.email||'none'),'Sign-in methods: '+(u.providers.join(', ')||'email'),'Account created: '+d(u.createdAt),'Last sign-in: '+d(u.lastSignInAt),'Role: '+(o?'Owner and dev, verified':'User'),'Plan: '+(plan()==='eir'?'EIR-Pack':'Starter-Pack'),'Credits: '+(o?'Unlimited':c.n+' left'+(c.lock?', back in '+fmt(c.lock-Date.now()):'')),'Selected model: '+M().name,'Saved chats: '+chats.length].join('\n')}
+const AR=/\[\[do:([a-z_]+)(?::([^\]]*))?\]\]/g;
+function runAct(a,v){const c=chats.find(x=>x.id===cur);
+ if(a==='new_chat'){cur=null;render();closeAll()}
+ else if(a==='model'){const m=CFG.MODELS.find(x=>x.id===v);if(!m)return;if(m.id!=='flash'&&!eir()){plans();toast(m.name+' needs EIR-Pack');return}mid=m.id;S(K('om.model'),mid);$('#mn').textContent=m.name}
+ else if(a==='open'){if(v==='history')$('#menu').click();else if(v==='subscription')plans();else if(v==='apikey')keys();else if(v==='terms'||v==='privacy')legal(v);else if(v==='account')account()}
+ else if(a==='rename'&&c&&v){c.title=v.slice(0,60);save()}
+ else if(a==='pin'&&c){c.pin=!c.pin;save()}
+ else if(a==='delete_chat'&&c&&confirm('Remove this chat?')){chats=chats.filter(x=>x!==c);cur=null;save();render()}}
+async function ask(m,messages){
+ const r=await fetch('https://openrouter.ai/api/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+orKey()},body:JSON.stringify({model:m.or,max_tokens:m.mt,reasoning:{effort:m.rs},messages})});
+ const j=await r.json();
+ if(!r.ok){const em=j.error&&j.error.message||'Request failed ('+r.status+')';throw new Error(/credits|afford/i.test(em)?'Your OpenRouter balance is too low for this request. Add credits at openrouter.ai/settings/credits.':em)}
+ const out=((j.choices&&j.choices[0].message||{}).content||'').trim();if(!out)throw new Error('The model returned no answer. Try again.');
+ return out}
+
+async function send(){const inp=$('#inp'),t=inp.value.trim();if(!t||busy)return;
+ let c=sync();if(c.lock&&!isOwner())return;
+ if(!await authReady())return;
+ if(!cu()){signIn();return}
+ if(!orKey()){toast('Add your OpenRouter key first');keys();return}
+ const m=M();
+ if(!isOwner()&&c.n<m.cost){toast('Not enough credits. This needs '+m.cost+'.');return}
+ let ch=chats.find(y=>y.id===cur);
+ if(!ch){ch={id:'c'+Date.now(),title:t.slice(0,30),msgs:[],ts:Date.now()};chats.push(ch);cur=ch.id}
+ ch.msgs.push({r:'user',t});ch.ts=Date.now();save();render();inp.value='';inp.style.height='auto';
+ busy=true;$('#snd').disabled=true;
+ const box=$('#msgs');box.insertAdjacentHTML('beforeend',`<div class="think" id="th"><svg viewBox="202 -68 1140 1140">${LOGO()}</svg><b>Thinking</b></div>`);box.scrollTop=box.scrollHeight;
+ let acts=[];try{
+  const hs=ch.msgs.filter(y=>!y.e).slice(-20).map(y=>({role:y.r,content:y.t}));
+  const sys={role:'system',content:sysFor(m)};
+  let out=await ask(m,[sys,...hs]);
+  if(/\[\[do:account_info\]\]/.test(out))out=await ask(m,[sys,...hs,{role:'assistant',content:'[[do:account_info]]'},{role:'user',content:'Read-only account details, shared because I asked. Use them to answer my last question and share only what I asked for.\n'+acctInfo()}]);
+  acts=[...out.matchAll(AR)];
+  ch.msgs.push({r:'assistant',t:out.replace(AR,'').trim()||'Done.'});
+  if(!isOwner()){c=sync();c.n=Math.max(0,c.n-(m.cost+Math.floor(out.length/500)));if(c.n<35)c.lock=Date.now()+4*36e5;S(K('om.c'),c)}
+ }catch(err){ch.msgs.push({r:'assistant',t:err.message,e:1})}
+ busy=false;$('#snd').disabled=false;save();render();tick();acts.forEach(a=>runAct(a[1],(a[2]||'').trim()))}
+
+$('#mn').textContent=M().name;render();tick();if(ckey())loadAuth();
+</script></body></html>
